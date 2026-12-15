@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rosé Rates — конвертер валют</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <header class="header">
+    <div class="logo">🌸 Rosé <span>Rates</span></div>
+    <p class="tagline">Нежный конвертер валют с актуальными курсами</p>
+  </header>
+
+  <main class="container">
+    <!-- Конвертер -->
+    <section class="card converter" aria-label="Конвертер валют">
+      <h2 class="card-title">Конвертер</h2>
+
+      <label class="field-label" for="amount">Сумма</label>
+      <input id="amount" class="input" type="text" inputmode="decimal" value="100" placeholder="Введите сумму" autocomplete="off" />
+      <p id="amountError" class="error-text" hidden></p>
+
+      <div class="selects">
+        <div class="select-wrap">
+          <label class="field-label" for="fromCurrency">Из</label>
+          <select id="fromCurrency" class="input"></select>
+        </div>
+
+        <button id="swapBtn" class="swap-btn" type="button" aria-label="Поменять валюты местами">⇄</button>
+
+        <div class="select-wrap">
+          <label class="field-label" for="toCurrency">В</label>
+          <select id="toCurrency" class="input"></select>
+        </div>
+      </div>
+
+      <button id="convertBtn" class="btn" type="button">Конвертировать</button>
+
+      <div id="status" class="status" hidden></div>
+
+      <div id="result" class="result" hidden>
+        <p class="result-from" id="resultFrom"></p>
+        <p class="result-to" id="resultTo"></p>
+        <p class="result-rate" id="resultRate"></p>
+      </div>
+
+      <p id="updated" class="updated"></p>
+    </section>
+
+    <!-- Популярные курсы -->
+    <section class="card popular" aria-label="Популярные курсы">
+      <h2 class="card-title">Популярные курсы</h2>
+      <p class="muted">К выбранной валюте «Из»</p>
+      <ul id="popularList" class="popular-list"></ul>
+    </section>
+
+    <!-- История -->
+    <section class="card history" aria-label="История конвертаций">
+      <div class="history-head">
+        <h2 class="card-title">История</h2>
+        <button id="clearHistory" class="link-btn" type="button">Очистить</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+      <p id="historyEmpty" class="muted">Пока пусто. Сделайте первую конвертацию ✨</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Сделано с 💗 · Курсы: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
