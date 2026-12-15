@@ -5,6 +5,7 @@ const API_URL = "https://open.er-api.com/v6/latest/";
 const POPULAR = ["USD", "EUR", "KGS", "RUB", "KZT", "CNY", "GBP", "TRY", "AED", "JPY"];
 const HISTORY_KEY = "rose-rates-history";
 const HISTORY_LIMIT = 8;
+const REQUEST_TIMEOUT = 10000; // таймаут запроса: 10 секунд
 
 // Запасные курсы (к USD) на случай, если сеть недоступна. Приблизительные.
 const FALLBACK_RATES = {
@@ -36,9 +37,13 @@ const popularList = document.getElementById("popularList");
 const historyList = document.getElementById("historyList");
 const historyEmpty = document.getElementById("historyEmpty");
 const clearHistoryBtn = document.getElementById("clearHistory");
+const apiStatusEl = document.getElementById("apiStatus");
+const copyBtn = document.getElementById("copyBtn");
 
 // Кэш курсов: { USD: { rates, updated }, ... }
 const cache = {};
+// Запоминаем недавние ошибки, чтобы не ждать таймаут дважды подряд
+const recentFails = {};
 
 // ====== Вспомогательные функции ======
 const currencyNames = new Intl.DisplayNames(["ru"], { type: "currency" });
@@ -80,15 +85,49 @@ function showStatus(message, isError = false) {
 }
 
 // ====== Работа с API ======
+// Показываем статус API в карточке
+function showApiStatus(connected) {
+  apiStatusEl.textContent = connected ? "API connected" : "API unavailable";
+  apiStatusEl.classList.toggle("ok", connected);
+  apiStatusEl.classList.toggle("bad", !connected);
+}
+
+// Запрос с таймаутом 10 секунд (AbortController)
+async function fetchWithTimeout(url, ms = REQUEST_TIMEOUT) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Понятное сообщение об ошибке для пользователя
+function getErrorMessage(error) {
+  if (error.name === "AbortError") return "API не отвечает (прошло 10 секунд).";
+  if (error.code === "TOO_MANY") return "Слишком много запросов. Подождите минуту.";
+  if (error.code === "EMPTY") return "API вернул пустой результат.";
+  if (!navigator.onLine) return "Нет интернета. Проверьте подключение.";
+  return "Не удалось получить курсы (" + error.message + ").";
+}
+
 async function getRates(base) {
   if (cache[base]) return cache[base];
 
-  const response = await fetch(API_URL + base);
-  if (!response.ok) throw new Error("Сервер ответил ошибкой " + response.status);
+  const response = await fetchWithTimeout(API_URL + base);
+  if (response.status === 429) {
+    const err = new Error("429");
+    err.code = "TOO_MANY";
+    throw err;
+  }
+  if (!response.ok) throw new Error("ошибка " + response.status);
 
   const data = await response.json();
-  if (data.result !== "success" || !data.rates) {
-    throw new Error("Не удалось получить курсы");
+  if (data.result !== "success" || !data.rates || Object.keys(data.rates).length === 0) {
+    const err = new Error("empty");
+    err.code = "EMPTY";
+    throw err;
   }
 
   cache[base] = {
@@ -100,21 +139,31 @@ async function getRates(base) {
 }
 
 // Если API недоступен — используем запасные курсы
-function getFallback(base) {
+function getFallback(base, message) {
   const baseRate = FALLBACK_RATES[base];
   const rates = {};
   for (const code in FALLBACK_RATES) {
     rates[code] = FALLBACK_RATES[code] / baseRate;
   }
-  return { rates, updated: "", live: false };
+  return { rates, updated: "", live: false, message };
 }
 
 async function loadRates(base) {
+  const fail = recentFails[base];
+  if (fail && Date.now() - fail.time < 15000) {
+    showApiStatus(false);
+    return getFallback(base, fail.message);
+  }
   try {
-    return await getRates(base);
+    const data = await getRates(base);
+    showApiStatus(true);
+    return data;
   } catch (error) {
-    console.error(error);
-    return getFallback(base);
+    console.warn("API error:", error);
+    showApiStatus(false);
+    const message = getErrorMessage(error);
+    recentFails[base] = { time: Date.now(), message };
+    return getFallback(base, message);
   }
 }
 
@@ -159,7 +208,7 @@ async function convert() {
   if (data.live) {
     showStatus("");
   } else {
-    showStatus("Нет связи с сервером курсов. Показаны примерные запасные курсы.", true);
+    showStatus(data.message + " Показаны примерные запасные курсы.", true);
   }
 
   const rate = data.rates[to];
@@ -255,6 +304,20 @@ clearHistoryBtn.addEventListener("click", () => {
   }
   renderHistory();
 });
+
+// Копирование результата в буфер обмена
+async function handleCopy() {
+  const text = resultFrom.textContent + " " + resultTo.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    copyBtn.textContent = "Скопировано ✓";
+  } catch (e) {
+    copyBtn.textContent = "Не удалось скопировать";
+  }
+  setTimeout(() => { copyBtn.textContent = "Скопировать результат"; }, 1800);
+}
+
+copyBtn.addEventListener("click", handleCopy);
 
 // ====== Запуск ======
 async function init() {
