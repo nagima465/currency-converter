@@ -1,0 +1,6 @@
+/* Мини-normalize: одинаковый вид элементов в разных браузерах */
+html { line-height: 1.15; -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+button, input, select { font-family: inherit; font-size: 100%; line-height: 1.15; margin: 0; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
