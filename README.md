@@ -11,14 +11,14 @@ Course project: **Web Programming and Design (Frontend)**, Ala-Too International
 |------|------|
 | Live site | https://nagima465.github.io/currency-converter/ |
 | GitHub repository | https://github.com/nagima465/currency-converter |
-| Figma mockup | _link will be added here_ |
+| Figma mockup | https://www.figma.com/design/EnYW899qFECf5QwQgSPK9H/Currency-Converter-with-API-Integration |
 | Presentation (PDF) | https://nagima465.github.io/currency-converter/presentation.pdf |
 
 ## QR codes
 
-| Site | Presentation | Figma |
-|------|--------------|-------|
-| <img src="qr-site.svg" width="160" alt="QR site"> | <img src="qr-presentation.svg" width="160" alt="QR presentation"> | _QR will be added with the Figma link_ |
+| Site | Figma | Presentation |
+|------|-------|--------------|
+| <img src="qr-site.svg" width="160" alt="QR site"> | <img src="qr-figma.svg" width="160" alt="QR Figma"> | <img src="qr-presentation.svg" width="160" alt="QR presentation"> |
 
 ## Features
 
@@ -66,7 +66,9 @@ currency-converter/
 ├── script.js             # logic, API, history
 ├── favicon.svg           # icon file (the page also has an inline icon)
 ├── qr-site.svg           # QR code of the site
+├── qr-figma.svg          # QR code of the Figma mockup
 ├── qr-presentation.svg   # QR code of the presentation
+├── presentation.pdf      # presentation
 └── README.md
 ```
 
