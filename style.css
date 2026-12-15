@@ -226,3 +226,10 @@ body {
   .swap-btn:hover { transform: rotate(270deg); }
   .card { padding: 20px; }
 }
+
+/* Строка заголовка и статус API */
+.title-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.api-status { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: var(--lavender); color: var(--muted); }
+.api-status.ok { background: #dff7e8; color: #2f7a4d; }
+.api-status.bad { background: #ffe1e8; color: #b8365a; }
+.result .link-btn { margin-top: 10px; }
